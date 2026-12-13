@@ -17,7 +17,7 @@ Ref<DiscordAuthorizationCodeChallenge> DiscordAuthorizationCodeVerifier::challen
 String DiscordAuthorizationCodeVerifier::verifier() {
 	auto r0 = obj->Verifier();
 
-	String r1 = String(r0.c_str());
+	String r1 = String::utf8(r0.c_str(), r0.length());
 
 	return r1;
 }

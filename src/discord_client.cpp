@@ -36,18 +36,18 @@ Ref<DiscordCall> DiscordClient::start_call(int64_t channel_id) {
 
 Ref<DiscordCall> DiscordClient::start_call_with_audio_callbacks(int64_t lobby_id, Callable received_cb, Callable captured_cb) {
 	int64_t p0 = lobby_id;
-	auto p1 = [received_cb](auto user_id, auto data, auto samples_per_channel, auto sample_rate, auto channels, auto out_should_mute) {
+	auto p1 = [received_cb](auto user_id, auto data, auto samples_per_channel, auto sample_rate, auto channels, auto &out_should_mute) {
 		int64_t p0 = (int64_t)user_id;
-		int64_t p1 = (int64_t)data;
+		DiscordInt16Array *p1 = memnew(DiscordInt16Array(data, samples_per_channel * channels));
 		int64_t p2 = (int64_t)samples_per_channel;
 		int64_t p3 = (int64_t)sample_rate;
 		int64_t p4 = (int64_t)channels;
-		bool p5 = out_should_mute;
+		Ref<DiscordBoolRef> p5 = memnew(DiscordBoolRef(&out_should_mute));
 		received_cb.call(p0, p1, p2, p3, p4, p5);
 	};
 
 	auto p2 = [captured_cb](auto data, auto samples_per_channel, auto sample_rate, auto channels) {
-		int64_t p0 = (int64_t)data;
+		DiscordInt16Array *p0 = memnew(DiscordInt16Array(data, samples_per_channel * channels));
 		int64_t p1 = (int64_t)samples_per_channel;
 		int64_t p2 = (int64_t)sample_rate;
 		int64_t p3 = (int64_t)channels;
@@ -84,7 +84,7 @@ String DiscordClient::error_to_string(DiscordClientError::Enum type) {
 	discordpp::Client::Error p0 = (discordpp::Client::Error)type;
 	auto r0 = discordpp::Client::ErrorToString(p0);
 
-	String r1 = String(r0.c_str());
+	String r1 = String::utf8(r0.c_str(), r0.length());
 
 	return r1;
 }
@@ -92,7 +92,7 @@ String DiscordClient::error_to_string(DiscordClientError::Enum type) {
 String DiscordClient::get_default_audio_device_id() {
 	auto r0 = discordpp::Client::GetDefaultAudioDeviceId();
 
-	String r1 = String(r0.c_str());
+	String r1 = String::utf8(r0.c_str(), r0.length());
 
 	return r1;
 }
@@ -100,7 +100,7 @@ String DiscordClient::get_default_audio_device_id() {
 String DiscordClient::get_default_communication_scopes() {
 	auto r0 = discordpp::Client::GetDefaultCommunicationScopes();
 
-	String r1 = String(r0.c_str());
+	String r1 = String::utf8(r0.c_str(), r0.length());
 
 	return r1;
 }
@@ -108,7 +108,7 @@ String DiscordClient::get_default_communication_scopes() {
 String DiscordClient::get_default_presence_scopes() {
 	auto r0 = discordpp::Client::GetDefaultPresenceScopes();
 
-	String r1 = String(r0.c_str());
+	String r1 = String::utf8(r0.c_str(), r0.length());
 
 	return r1;
 }
@@ -116,7 +116,7 @@ String DiscordClient::get_default_presence_scopes() {
 String DiscordClient::get_version_hash() {
 	auto r0 = discordpp::Client::GetVersionHash();
 
-	String r1 = String(r0.c_str());
+	String r1 = String::utf8(r0.c_str(), r0.length());
 
 	return r1;
 }
@@ -125,7 +125,7 @@ String DiscordClient::status_to_string(DiscordClientStatus::Enum type) {
 	discordpp::Client::Status p0 = (discordpp::Client::Status)type;
 	auto r0 = discordpp::Client::StatusToString(p0);
 
-	String r1 = String(r0.c_str());
+	String r1 = String::utf8(r0.c_str(), r0.length());
 
 	return r1;
 }
@@ -134,7 +134,7 @@ String DiscordClient::thread_to_string(DiscordClientThread::Enum type) {
 	discordpp::Client::Thread p0 = (discordpp::Client::Thread)type;
 	auto r0 = discordpp::Client::ThreadToString(p0);
 
-	String r1 = String(r0.c_str());
+	String r1 = String::utf8(r0.c_str(), r0.length());
 
 	return r1;
 }
@@ -384,22 +384,6 @@ bool DiscordClient::show_audio_route_picker() {
 	return r1;
 }
 
-float DiscordClient::get_input_volume() {
-	auto r0 = obj->GetInputVolume();
-
-	float r1 = (float)r0;
-
-	return r1;
-}
-
-float DiscordClient::get_output_volume() {
-	auto r0 = obj->GetOutputVolume();
-
-	float r1 = (float)r0;
-
-	return r1;
-}
-
 int64_t DiscordClient::get_application_id() {
 	auto r0 = obj->GetApplicationId();
 
@@ -432,6 +416,22 @@ int64_t DiscordClient::get_version_patch() {
 	return r1;
 }
 
+real_t DiscordClient::get_input_volume() {
+	auto r0 = obj->GetInputVolume();
+
+	real_t r1 = (real_t)r0;
+
+	return r1;
+}
+
+real_t DiscordClient::get_output_volume() {
+	auto r0 = obj->GetOutputVolume();
+
+	real_t r1 = (real_t)r0;
+
+	return r1;
+}
+
 void DiscordClient::abort_authorize() {
 	obj->AbortAuthorize();
 }
@@ -446,7 +446,7 @@ void DiscordClient::accept_activity_invite(DiscordActivityInvite *invite, Callab
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
-		String p1 = String(join_secret.c_str());
+		String p1 = String::utf8(join_secret.c_str(), join_secret.length());
 		cb.call(p0, p1);
 	};
 
@@ -479,7 +479,7 @@ void DiscordClient::accept_game_friend_request(int64_t user_id, Callable cb) {
 
 void DiscordClient::add_log_callback(Callable callback, DiscordLoggingSeverity::Enum min_severity) {
 	auto p0 = [callback](auto message, auto severity) {
-		String p0 = String(message.c_str());
+		String p0 = String::utf8(message.c_str(), message.length());
 		DiscordLoggingSeverity::Enum p1 = (DiscordLoggingSeverity::Enum)severity;
 		callback.call(p0, p1);
 	};
@@ -489,7 +489,7 @@ void DiscordClient::add_log_callback(Callable callback, DiscordLoggingSeverity::
 
 void DiscordClient::add_voice_log_callback(Callable callback, DiscordLoggingSeverity::Enum min_severity) {
 	auto p0 = [callback](auto message, auto severity) {
-		String p0 = String(message.c_str());
+		String p0 = String::utf8(message.c_str(), message.length());
 		DiscordLoggingSeverity::Enum p1 = (DiscordLoggingSeverity::Enum)severity;
 		callback.call(p0, p1);
 	};
@@ -503,8 +503,8 @@ void DiscordClient::authorize(DiscordAuthorizationArgs *args, Callable callback)
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
-		String p1 = String(code.c_str());
-		String p2 = String(redirect_uri.c_str());
+		String p1 = String::utf8(code.c_str(), code.length());
+		String p2 = String::utf8(redirect_uri.c_str(), redirect_uri.length());
 		callback.call(p0, p1, p2);
 	};
 
@@ -670,10 +670,10 @@ void DiscordClient::exchange_child_token(String parent_application_token, int64_
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
-		String p1 = String(access_token.c_str());
+		String p1 = String::utf8(access_token.c_str(), access_token.length());
 		DiscordAuthorizationTokenType::Enum p2 = (DiscordAuthorizationTokenType::Enum)token_type;
 		int64_t p3 = (int64_t)expires_in;
-		String p4 = String(scopes.c_str());
+		String p4 = String::utf8(scopes.c_str(), scopes.length());
 		callback.call(p0, p1, p2, p3, p4);
 	};
 
@@ -688,7 +688,7 @@ void DiscordClient::fetch_current_user(DiscordAuthorizationTokenType::Enum token
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
 		int64_t p1 = (int64_t)id;
-		String p2 = String(name.c_str());
+		String p2 = String::utf8(name.c_str(), name.length());
 		callback.call(p0, p1, p2);
 	};
 
@@ -740,6 +740,42 @@ void DiscordClient::get_discord_client_connected_user(int64_t application_id, Ca
 	};
 
 	obj->GetDiscordClientConnectedUser(p0, p1);
+}
+
+void DiscordClient::get_discord_client_guild_voice_channel(int64_t channel_id, Callable callback) {
+	int64_t p0 = channel_id;
+	auto p1 = [callback](auto result, auto snapshot) {
+		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
+		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+
+		discordpp::DiscordClientGuildVoiceSnapshot *p1_t = memnew(discordpp::DiscordClientGuildVoiceSnapshot(std::move(snapshot)));
+		DiscordDiscordClientGuildVoiceSnapshot *p1 = memnew(DiscordDiscordClientGuildVoiceSnapshot{ p1_t });
+
+		callback.call(p0, p1);
+	};
+
+	obj->GetDiscordClientGuildVoiceChannel(p0, p1);
+}
+
+void DiscordClient::get_discord_client_guild_voice_channels(int64_t guild_id, Callable callback) {
+	int64_t p0 = guild_id;
+	auto p1 = [callback](auto result, auto channels) {
+		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
+		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+
+		TypedArray<DiscordGuildChannel> p1 = TypedArray<DiscordGuildChannel>();
+
+		for (auto i : channels) {
+			discordpp::GuildChannel *p1_t_t = memnew(discordpp::GuildChannel(std::move(i)));
+			DiscordGuildChannel *p1_t = memnew(DiscordGuildChannel{ p1_t_t });
+
+			p1.push_back(p1_t);
+		}
+
+		callback.call(p0, p1);
+	};
+
+	obj->GetDiscordClientGuildVoiceChannels(p0, p1);
 }
 
 void DiscordClient::get_guild_channels(int64_t guild_id, Callable cb) {
@@ -827,11 +863,11 @@ void DiscordClient::get_provisional_token(int64_t application_id, DiscordAuthent
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
-		String p1 = String(access_token.c_str());
-		String p2 = String(refresh_token.c_str());
+		String p1 = String::utf8(access_token.c_str(), access_token.length());
+		String p2 = String::utf8(refresh_token.c_str(), refresh_token.length());
 		DiscordAuthorizationTokenType::Enum p3 = (DiscordAuthorizationTokenType::Enum)token_type;
 		int64_t p4 = (int64_t)expires_in;
-		String p5 = String(scopes.c_str());
+		String p5 = String::utf8(scopes.c_str(), scopes.length());
 		callback.call(p0, p1, p2, p3, p4, p5);
 	};
 
@@ -847,11 +883,11 @@ void DiscordClient::get_token(int64_t application_id, String code, String code_v
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
-		String p1 = String(access_token.c_str());
-		String p2 = String(refresh_token.c_str());
+		String p1 = String::utf8(access_token.c_str(), access_token.length());
+		String p2 = String::utf8(refresh_token.c_str(), refresh_token.length());
 		DiscordAuthorizationTokenType::Enum p3 = (DiscordAuthorizationTokenType::Enum)token_type;
 		int64_t p4 = (int64_t)expires_in;
-		String p5 = String(scopes.c_str());
+		String p5 = String::utf8(scopes.c_str(), scopes.length());
 		callback.call(p0, p1, p2, p3, p4, p5);
 	};
 
@@ -864,11 +900,11 @@ void DiscordClient::get_token_from_device(DiscordDeviceAuthorizationArgs *args, 
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
-		String p1 = String(access_token.c_str());
-		String p2 = String(refresh_token.c_str());
+		String p1 = String::utf8(access_token.c_str(), access_token.length());
+		String p2 = String::utf8(refresh_token.c_str(), refresh_token.length());
 		DiscordAuthorizationTokenType::Enum p3 = (DiscordAuthorizationTokenType::Enum)token_type;
 		int64_t p4 = (int64_t)expires_in;
-		String p5 = String(scopes.c_str());
+		String p5 = String::utf8(scopes.c_str(), scopes.length());
 		callback.call(p0, p1, p2, p3, p4, p5);
 	};
 
@@ -883,11 +919,11 @@ void DiscordClient::get_token_from_device_provisional_merge(DiscordDeviceAuthori
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
-		String p1 = String(access_token.c_str());
-		String p2 = String(refresh_token.c_str());
+		String p1 = String::utf8(access_token.c_str(), access_token.length());
+		String p2 = String::utf8(refresh_token.c_str(), refresh_token.length());
 		DiscordAuthorizationTokenType::Enum p3 = (DiscordAuthorizationTokenType::Enum)token_type;
 		int64_t p4 = (int64_t)expires_in;
-		String p5 = String(scopes.c_str());
+		String p5 = String::utf8(scopes.c_str(), scopes.length());
 		callback.call(p0, p1, p2, p3, p4, p5);
 	};
 
@@ -905,11 +941,11 @@ void DiscordClient::get_token_from_provisional_merge(int64_t application_id, Str
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
-		String p1 = String(access_token.c_str());
-		String p2 = String(refresh_token.c_str());
+		String p1 = String::utf8(access_token.c_str(), access_token.length());
+		String p2 = String::utf8(refresh_token.c_str(), refresh_token.length());
 		DiscordAuthorizationTokenType::Enum p3 = (DiscordAuthorizationTokenType::Enum)token_type;
 		int64_t p4 = (int64_t)expires_in;
-		String p5 = String(scopes.c_str());
+		String p5 = String::utf8(scopes.c_str(), scopes.length());
 		callback.call(p0, p1, p2, p3, p4, p5);
 	};
 
@@ -978,6 +1014,20 @@ void DiscordClient::get_user_messages_with_limit(int64_t recipient_id, int64_t l
 	obj->GetUserMessagesWithLimit(p0, p1, p2);
 }
 
+void DiscordClient::get_voice_settings(Callable cb) {
+	auto p0 = [cb](auto result, auto settings) {
+		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
+		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+
+		discordpp::VoiceSettings *p1_t = memnew(discordpp::VoiceSettings(std::move(settings)));
+		DiscordVoiceSettings *p1 = memnew(DiscordVoiceSettings{ p1_t });
+
+		cb.call(p0, p1);
+	};
+
+	obj->GetVoiceSettings(p0);
+}
+
 void DiscordClient::is_discord_app_installed(Callable callback) {
 	auto p0 = [callback](auto installed) {
 		bool p0 = installed;
@@ -985,6 +1035,19 @@ void DiscordClient::is_discord_app_installed(Callable callback) {
 	};
 
 	obj->IsDiscordAppInstalled(p0);
+}
+
+void DiscordClient::join_discord_client_guild_voice_channel(int64_t channel_id, bool force, Callable callback) {
+	int64_t p0 = channel_id;
+	bool p1 = force;
+	auto p2 = [callback](auto result) {
+		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
+		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+
+		callback.call(p0);
+	};
+
+	obj->JoinDiscordClientGuildVoiceChannel(p0, p1, p2);
 }
 
 void DiscordClient::join_linked_lobby_guild(int64_t lobby_id, Callable provisional_user_merge_required_callback, Callable callback) {
@@ -997,11 +1060,23 @@ void DiscordClient::join_linked_lobby_guild(int64_t lobby_id, Callable provision
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
-		String p1 = String(invite_url.c_str());
+		String p1 = String::utf8(invite_url.c_str(), invite_url.length());
 		callback.call(p0, p1);
 	};
 
 	obj->JoinLinkedLobbyGuild(p0, p1, p2);
+}
+
+void DiscordClient::leave_discord_client_guild_voice_channel(int64_t channel_id, Callable callback) {
+	int64_t p0 = channel_id;
+	auto p1 = [callback](auto result) {
+		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
+		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+
+		callback.call(p0);
+	};
+
+	obj->LeaveDiscordClientGuildVoiceChannel(p0, p1);
 }
 
 void DiscordClient::leave_lobby(int64_t lobby_id, Callable callback) {
@@ -1074,11 +1149,11 @@ void DiscordClient::refresh_token(int64_t application_id, String refresh_token, 
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
 		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
-		String p1 = String(access_token.c_str());
-		String p2 = String(refresh_token.c_str());
+		String p1 = String::utf8(access_token.c_str(), access_token.length());
+		String p2 = String::utf8(refresh_token.c_str(), refresh_token.length());
 		DiscordAuthorizationTokenType::Enum p3 = (DiscordAuthorizationTokenType::Enum)token_type;
 		int64_t p4 = (int64_t)expires_in;
-		String p5 = String(scopes.c_str());
+		String p5 = String::utf8(scopes.c_str(), scopes.length());
 		callback.call(p0, p1, p2, p3, p4, p5);
 	};
 
@@ -1353,7 +1428,7 @@ void DiscordClient::set_activity_invite_updated_callback(Callable cb) {
 
 void DiscordClient::set_activity_join_callback(Callable cb) {
 	auto p0 = [cb](auto join_secret) {
-		String p0 = String(join_secret.c_str());
+		String p0 = String::utf8(join_secret.c_str(), join_secret.length());
 		cb.call(p0);
 	};
 
@@ -1363,7 +1438,7 @@ void DiscordClient::set_activity_join_callback(Callable cb) {
 void DiscordClient::set_activity_join_with_application_callback(Callable cb) {
 	auto p0 = [cb](auto application_id, auto join_secret) {
 		int64_t p0 = (int64_t)application_id;
-		String p1 = String(join_secret.c_str());
+		String p1 = String::utf8(join_secret.c_str(), join_secret.length());
 		cb.call(p0, p1);
 	};
 
@@ -1419,6 +1494,87 @@ void DiscordClient::set_device_change_callback(Callable callback) {
 	obj->SetDeviceChangeCallback(p0);
 }
 
+void DiscordClient::set_discord_client_guild_voice_channel_error_callback(Callable cb) {
+	auto p0 = [cb](auto channel_id, auto result) {
+		int64_t p0 = (int64_t)channel_id;
+
+		discordpp::ClientResult *p1_t = memnew(discordpp::ClientResult(std::move(result)));
+		DiscordClientResult *p1 = memnew(DiscordClientResult{ p1_t });
+
+		cb.call(p0, p1);
+	};
+
+	obj->SetDiscordClientGuildVoiceChannelErrorCallback(p0);
+}
+
+void DiscordClient::set_discord_client_guild_voice_member_added_callback(Callable cb) {
+	auto p0 = [cb](auto channel_id, auto user_id) {
+		int64_t p0 = (int64_t)channel_id;
+		int64_t p1 = (int64_t)user_id;
+		cb.call(p0, p1);
+	};
+
+	obj->SetDiscordClientGuildVoiceMemberAddedCallback(p0);
+}
+
+void DiscordClient::set_discord_client_guild_voice_member_removed_callback(Callable cb) {
+	auto p0 = [cb](auto channel_id, auto user_id) {
+		int64_t p0 = (int64_t)channel_id;
+		int64_t p1 = (int64_t)user_id;
+		cb.call(p0, p1);
+	};
+
+	obj->SetDiscordClientGuildVoiceMemberRemovedCallback(p0);
+}
+
+void DiscordClient::set_discord_client_guild_voice_member_updated_callback(Callable cb) {
+	auto p0 = [cb](auto channel_id, auto user_id) {
+		int64_t p0 = (int64_t)channel_id;
+		int64_t p1 = (int64_t)user_id;
+		cb.call(p0, p1);
+	};
+
+	obj->SetDiscordClientGuildVoiceMemberUpdatedCallback(p0);
+}
+
+void DiscordClient::set_discord_client_guild_voice_speaking_started_callback(Callable cb) {
+	auto p0 = [cb](auto channel_id, auto user_id) {
+		int64_t p0 = (int64_t)channel_id;
+		int64_t p1 = (int64_t)user_id;
+		cb.call(p0, p1);
+	};
+
+	obj->SetDiscordClientGuildVoiceSpeakingStartedCallback(p0);
+}
+
+void DiscordClient::set_discord_client_guild_voice_speaking_stopped_callback(Callable cb) {
+	auto p0 = [cb](auto channel_id, auto user_id) {
+		int64_t p0 = (int64_t)channel_id;
+		int64_t p1 = (int64_t)user_id;
+		cb.call(p0, p1);
+	};
+
+	obj->SetDiscordClientGuildVoiceSpeakingStoppedCallback(p0);
+}
+
+void DiscordClient::set_discord_client_voice_channel_selected_callback(Callable cb) {
+	auto p0 = [cb](auto channel_id) {
+		int64_t p0 = (int64_t)channel_id;
+		cb.call(p0);
+	};
+
+	obj->SetDiscordClientVoiceChannelSelectedCallback(p0);
+}
+
+void DiscordClient::set_discord_client_voice_connection_status_changed_callback(Callable cb) {
+	auto p0 = [cb](auto state) {
+		String p0 = String::utf8(state.c_str(), state.length());
+		cb.call(p0);
+	};
+
+	obj->SetDiscordClientVoiceConnectionStatusChangedCallback(p0);
+}
+
 void DiscordClient::set_echo_cancellation(bool on) {
 	bool p0 = on;
 	obj->SetEchoCancellation(p0);
@@ -1451,8 +1607,8 @@ void DiscordClient::set_input_device(String device_id, Callable cb) {
 	obj->SetInputDevice(p0, p1);
 }
 
-void DiscordClient::set_input_volume(float input_volume) {
-	float p0 = input_volume;
+void DiscordClient::set_input_volume(real_t input_volume) {
+	float p0 = (float)input_volume;
 	obj->SetInputVolume(p0);
 }
 
@@ -1550,9 +1706,14 @@ void DiscordClient::set_no_audio_input_callback(Callable callback) {
 	obj->SetNoAudioInputCallback(p0);
 }
 
-void DiscordClient::set_no_audio_input_threshold(float d_bfsthreshold) {
-	float p0 = d_bfsthreshold;
+void DiscordClient::set_no_audio_input_threshold(real_t dbfs_threshold) {
+	float p0 = (float)dbfs_threshold;
 	obj->SetNoAudioInputThreshold(p0);
+}
+
+void DiscordClient::set_noise_cancellation(bool on) {
+	bool p0 = on;
+	obj->SetNoiseCancellation(p0);
 }
 
 void DiscordClient::set_noise_suppression(bool on) {
@@ -1590,8 +1751,8 @@ void DiscordClient::set_output_device(String device_id, Callable cb) {
 	obj->SetOutputDevice(p0, p1);
 }
 
-void DiscordClient::set_output_volume(float output_volume) {
-	float p0 = output_volume;
+void DiscordClient::set_output_volume(real_t output_volume) {
+	float p0 = (float)output_volume;
 	obj->SetOutputVolume(p0);
 }
 
@@ -1690,6 +1851,29 @@ void DiscordClient::set_voice_participant_changed_callback(Callable cb) {
 	obj->SetVoiceParticipantChangedCallback(p0);
 }
 
+void DiscordClient::set_voice_settings_updated_callback(Callable callback) {
+	auto p0 = [callback](auto settings) {
+		discordpp::VoiceSettings *p0_t = memnew(discordpp::VoiceSettings(std::move(settings)));
+		DiscordVoiceSettings *p0 = memnew(DiscordVoiceSettings{ p0_t });
+
+		callback.call(p0);
+	};
+
+	obj->SetVoiceSettingsUpdatedCallback(p0);
+}
+
+void DiscordClient::subscribe_discord_client_guild_voice_channel(int64_t channel_id, Callable callback) {
+	int64_t p0 = channel_id;
+	auto p1 = [callback](auto result) {
+		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
+		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+
+		callback.call(p0);
+	};
+
+	obj->SubscribeDiscordClientGuildVoiceChannel(p0, p1);
+}
+
 void DiscordClient::unblock_user(int64_t user_id, Callable cb) {
 	int64_t p0 = user_id;
 	auto p1 = [cb](auto result) {
@@ -1726,6 +1910,11 @@ void DiscordClient::unmerge_into_provisional_account(int64_t application_id, Dis
 	};
 
 	obj->UnmergeIntoProvisionalAccount(p0, p1, p2, p3);
+}
+
+void DiscordClient::unsubscribe_discord_client_guild_voice_channel(int64_t channel_id) {
+	int64_t p0 = channel_id;
+	obj->UnsubscribeDiscordClientGuildVoiceChannel(p0);
 }
 
 void DiscordClient::update_provisional_account_display_name(String name, Callable callback) {
@@ -1868,6 +2057,12 @@ void DiscordClient::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_discord_client_connected_user", "application_id", "callback"),
 			&DiscordClient::get_discord_client_connected_user);
 
+	ClassDB::bind_method(D_METHOD("get_discord_client_guild_voice_channel", "channel_id", "callback"),
+			&DiscordClient::get_discord_client_guild_voice_channel);
+
+	ClassDB::bind_method(D_METHOD("get_discord_client_guild_voice_channels", "guild_id", "callback"),
+			&DiscordClient::get_discord_client_guild_voice_channels);
+
 	ClassDB::bind_method(D_METHOD("get_guild_channels", "guild_id", "cb"),
 			&DiscordClient::get_guild_channels);
 
@@ -1940,14 +2135,23 @@ void DiscordClient::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_user_messages_with_limit", "recipient_id", "limit", "cb"),
 			&DiscordClient::get_user_messages_with_limit);
 
+	ClassDB::bind_method(D_METHOD("get_voice_settings", "cb"),
+			&DiscordClient::get_voice_settings);
+
 	ClassDB::bind_method(D_METHOD("is_authenticated"),
 			&DiscordClient::is_authenticated);
 
 	ClassDB::bind_method(D_METHOD("is_discord_app_installed", "callback"),
 			&DiscordClient::is_discord_app_installed);
 
+	ClassDB::bind_method(D_METHOD("join_discord_client_guild_voice_channel", "channel_id", "force", "callback"),
+			&DiscordClient::join_discord_client_guild_voice_channel);
+
 	ClassDB::bind_method(D_METHOD("join_linked_lobby_guild", "lobby_id", "provisional_user_merge_required_callback", "callback"),
 			&DiscordClient::join_linked_lobby_guild);
+
+	ClassDB::bind_method(D_METHOD("leave_discord_client_guild_voice_channel", "channel_id", "callback"),
+			&DiscordClient::leave_discord_client_guild_voice_channel);
 
 	ClassDB::bind_method(D_METHOD("leave_lobby", "lobby_id", "callback"),
 			&DiscordClient::leave_lobby);
@@ -2060,6 +2264,30 @@ void DiscordClient::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_device_change_callback", "callback"),
 			&DiscordClient::set_device_change_callback);
 
+	ClassDB::bind_method(D_METHOD("set_discord_client_guild_voice_channel_error_callback", "cb"),
+			&DiscordClient::set_discord_client_guild_voice_channel_error_callback);
+
+	ClassDB::bind_method(D_METHOD("set_discord_client_guild_voice_member_added_callback", "cb"),
+			&DiscordClient::set_discord_client_guild_voice_member_added_callback);
+
+	ClassDB::bind_method(D_METHOD("set_discord_client_guild_voice_member_removed_callback", "cb"),
+			&DiscordClient::set_discord_client_guild_voice_member_removed_callback);
+
+	ClassDB::bind_method(D_METHOD("set_discord_client_guild_voice_member_updated_callback", "cb"),
+			&DiscordClient::set_discord_client_guild_voice_member_updated_callback);
+
+	ClassDB::bind_method(D_METHOD("set_discord_client_guild_voice_speaking_started_callback", "cb"),
+			&DiscordClient::set_discord_client_guild_voice_speaking_started_callback);
+
+	ClassDB::bind_method(D_METHOD("set_discord_client_guild_voice_speaking_stopped_callback", "cb"),
+			&DiscordClient::set_discord_client_guild_voice_speaking_stopped_callback);
+
+	ClassDB::bind_method(D_METHOD("set_discord_client_voice_channel_selected_callback", "cb"),
+			&DiscordClient::set_discord_client_voice_channel_selected_callback);
+
+	ClassDB::bind_method(D_METHOD("set_discord_client_voice_connection_status_changed_callback", "cb"),
+			&DiscordClient::set_discord_client_voice_connection_status_changed_callback);
+
 	ClassDB::bind_method(D_METHOD("set_echo_cancellation", "on"),
 			&DiscordClient::set_echo_cancellation);
 
@@ -2111,8 +2339,11 @@ void DiscordClient::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_no_audio_input_callback", "callback"),
 			&DiscordClient::set_no_audio_input_callback);
 
-	ClassDB::bind_method(D_METHOD("set_no_audio_input_threshold", "d_bfsthreshold"),
+	ClassDB::bind_method(D_METHOD("set_no_audio_input_threshold", "dbfs_threshold"),
 			&DiscordClient::set_no_audio_input_threshold);
+
+	ClassDB::bind_method(D_METHOD("set_noise_cancellation", "on"),
+			&DiscordClient::set_noise_cancellation);
 
 	ClassDB::bind_method(D_METHOD("set_noise_suppression", "on"),
 			&DiscordClient::set_noise_suppression);
@@ -2165,6 +2396,9 @@ void DiscordClient::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_voice_participant_changed_callback", "cb"),
 			&DiscordClient::set_voice_participant_changed_callback);
 
+	ClassDB::bind_method(D_METHOD("set_voice_settings_updated_callback", "callback"),
+			&DiscordClient::set_voice_settings_updated_callback);
+
 	ClassDB::bind_method(D_METHOD("show_audio_route_picker"),
 			&DiscordClient::show_audio_route_picker);
 
@@ -2174,6 +2408,9 @@ void DiscordClient::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("start_call_with_audio_callbacks", "lobby_id", "received_cb", "captured_cb"),
 			&DiscordClient::start_call_with_audio_callbacks);
 
+	ClassDB::bind_method(D_METHOD("subscribe_discord_client_guild_voice_channel", "channel_id", "callback"),
+			&DiscordClient::subscribe_discord_client_guild_voice_channel);
+
 	ClassDB::bind_method(D_METHOD("unblock_user", "user_id", "cb"),
 			&DiscordClient::unblock_user);
 
@@ -2182,6 +2419,9 @@ void DiscordClient::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("unmerge_into_provisional_account", "application_id", "external_auth_type", "external_auth_token", "callback"),
 			&DiscordClient::unmerge_into_provisional_account);
+
+	ClassDB::bind_method(D_METHOD("unsubscribe_discord_client_guild_voice_channel", "channel_id"),
+			&DiscordClient::unsubscribe_discord_client_guild_voice_channel);
 
 	ClassDB::bind_method(D_METHOD("update_provisional_account_display_name", "name", "callback"),
 			&DiscordClient::update_provisional_account_display_name);

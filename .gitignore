@@ -329,8 +329,11 @@ google-services.json
 
 ####################### Project specific #######################
 
-# Scons
+# SCons
 *.os
+
+# Doxygen
+scripts/__xml__/
 
 # Android
 *.aar
@@ -342,13 +345,23 @@ google-services.json
 # Apple
 *.xcframework
 
-# Maintain lib directory structure
-!lib/
-lib/*/*
-!lib/**/.gitkeep
+# Discord Krisp
+*.kef
+*.kw
 
-# Discord SDK ZIP
+# Godot SCons
+src/gen
+.scons-cache/
+
+# Discord Social SDK binary & library
+sdk/bin/
+sdk/lib/
+
+# Discord Social SDK ZIP
 DiscordSocialSdk-*
+
+# GDExtension dependencies
+!demo/addons/discord_social_sdk/lib/
 
 # Addon ZIP (for Asset Store)
 discord_social_sdk.zip

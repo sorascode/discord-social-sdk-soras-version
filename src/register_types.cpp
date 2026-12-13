@@ -14,7 +14,7 @@ void initialize_module(ModuleInitializationLevel p_level) {
 		return;
 	}
 
-	// Abstracts.
+	// Generated abstracts.
 	GDREGISTER_ABSTRACT_CLASS(Discord);
 	GDREGISTER_ABSTRACT_CLASS(DiscordActivityActionTypes);
 	GDREGISTER_ABSTRACT_CLASS(DiscordActivityGamePlatforms);
@@ -33,6 +33,7 @@ void initialize_module(ModuleInitializationLevel p_level) {
 	GDREGISTER_ABSTRACT_CLASS(DiscordClientStatus);
 	GDREGISTER_ABSTRACT_CLASS(DiscordClientThread);
 	GDREGISTER_ABSTRACT_CLASS(DiscordDisclosureTypes);
+	GDREGISTER_ABSTRACT_CLASS(DiscordDiscordClientGuildVoiceSpeakingState);
 	GDREGISTER_ABSTRACT_CLASS(DiscordErrorType);
 	GDREGISTER_ABSTRACT_CLASS(DiscordExternalIdentityProviderType);
 	GDREGISTER_ABSTRACT_CLASS(DiscordHttpStatusCode);
@@ -43,8 +44,13 @@ void initialize_module(ModuleInitializationLevel p_level) {
 	GDREGISTER_ABSTRACT_CLASS(DiscordStatusDisplayTypes);
 	GDREGISTER_ABSTRACT_CLASS(DiscordStatusType);
 	GDREGISTER_ABSTRACT_CLASS(DiscordUserHandleAvatarType);
+	GDREGISTER_ABSTRACT_CLASS(DiscordVoiceInputModeType);
 
-	// Runtimes.
+	// Support abstracts.
+	GDREGISTER_ABSTRACT_CLASS(DiscordInt16Array);
+	GDREGISTER_ABSTRACT_CLASS(DiscordBoolRef);
+
+	// Generated runtimes.
 	GDREGISTER_CLASS(DiscordActivity);
 	GDREGISTER_CLASS(DiscordActivityAssets);
 	GDREGISTER_CLASS(DiscordActivityButton);
@@ -64,6 +70,8 @@ void initialize_module(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(DiscordClientCreateOptions);
 	GDREGISTER_CLASS(DiscordClientResult);
 	GDREGISTER_CLASS(DiscordDeviceAuthorizationArgs);
+	GDREGISTER_CLASS(DiscordDiscordClientGuildVoiceMember);
+	GDREGISTER_CLASS(DiscordDiscordClientGuildVoiceSnapshot);
 	GDREGISTER_CLASS(DiscordGuildChannel);
 	GDREGISTER_CLASS(DiscordGuildMinimal);
 	GDREGISTER_CLASS(DiscordLinkedChannel);
@@ -76,6 +84,7 @@ void initialize_module(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(DiscordUserHandle);
 	GDREGISTER_CLASS(DiscordUserMessageSummary);
 	GDREGISTER_CLASS(DiscordVADThresholdSettings);
+	GDREGISTER_CLASS(DiscordVoiceSettings);
 	GDREGISTER_CLASS(DiscordVoiceStateHandle);
 }
 

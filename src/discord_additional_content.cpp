@@ -17,7 +17,7 @@ String DiscordAdditionalContent::type_to_string(DiscordAdditionalContentType::En
 	discordpp::AdditionalContentType p0 = (discordpp::AdditionalContentType)type;
 	auto r0 = discordpp::AdditionalContent::TypeToString(p0);
 
-	String r1 = String(r0.c_str());
+	String r1 = String::utf8(r0.c_str(), r0.length());
 
 	return r1;
 }
@@ -31,7 +31,7 @@ Variant DiscordAdditionalContent::title() {
 		r1 = nullptr;
 	} else {
 		auto r0_v = r0.value();
-		String r1_v = String(r0_v.c_str());
+		String r1_v = String::utf8(r0_v.c_str(), r0_v.length());
 		r1 = Variant(r1_v);
 	}
 
@@ -65,6 +65,8 @@ void DiscordAdditionalContent::set_title(Variant title) {
 
 	if (title.get_type() == Variant::STRING) {
 		p0 = title.stringify().utf8().get_data();
+	} else if (title.get_type() != Variant::NIL) {
+		ERR_PRINT("Invalid type passed as argument");
 	}
 
 	obj->SetTitle(p0);

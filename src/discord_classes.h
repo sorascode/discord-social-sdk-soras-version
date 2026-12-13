@@ -11,7 +11,7 @@
 
 namespace godot {
 
-// Declarations.
+// Generated declarations.
 class Discord;
 class DiscordActivity;
 class DiscordActivityAssets;
@@ -32,6 +32,8 @@ class DiscordClient;
 class DiscordClientCreateOptions;
 class DiscordClientResult;
 class DiscordDeviceAuthorizationArgs;
+class DiscordDiscordClientGuildVoiceMember;
+class DiscordDiscordClientGuildVoiceSnapshot;
 class DiscordGuildChannel;
 class DiscordGuildMinimal;
 class DiscordLinkedChannel;
@@ -44,9 +46,14 @@ class DiscordUserApplicationProfileHandle;
 class DiscordUserHandle;
 class DiscordUserMessageSummary;
 class DiscordVADThresholdSettings;
+class DiscordVoiceSettings;
 class DiscordVoiceStateHandle;
 
-// Definitions.
+// Support declarations.
+class DiscordInt16Array;
+class DiscordBoolRef;
+
+// Generated definitions.
 
 class Discord : public RefCounted {
 	GDCLASS(Discord, RefCounted)
@@ -574,7 +581,7 @@ public:
 	// Constructors.
 
 	// Functions.
-	Ref<DiscordAuthorizationCodeChallenge> challenge();
+	DiscordAuthorizationCodeChallenge *challenge();
 	String verifier();
 	void set_challenge(DiscordAuthorizationCodeChallenge *challenge);
 	void set_verifier(String verifier);
@@ -613,31 +620,31 @@ public:
 	// Functions.
 	DiscordAudioModeType::Enum get_audio_mode();
 	DiscordCallStatus::Enum get_status();
-	Ref<DiscordVADThresholdSettings> get_vadthreshold();
+	DiscordVADThresholdSettings *get_vad_threshold();
 	TypedArray<int64_t> get_participants();
 	Variant get_voice_state_handle(int64_t user_id);
 	bool get_local_mute(int64_t user_id);
-	bool get_pttactive();
+	bool get_ptt_active();
 	bool get_self_deaf();
 	bool get_self_mute();
-	float get_participant_volume(int64_t user_id);
 	int64_t get_channel_id();
 	int64_t get_guild_id();
-	int64_t get_pttrelease_delay();
+	int64_t get_ptt_release_delay();
+	real_t get_participant_volume(int64_t user_id);
 	static String error_to_string(DiscordCallError::Enum type);
 	static String status_to_string(DiscordCallStatus::Enum type);
 	void set_audio_mode(DiscordAudioModeType::Enum audio_mode);
 	void set_local_mute(int64_t user_id, bool mute);
 	void set_on_voice_state_changed_callback(Callable cb);
 	void set_participant_changed_callback(Callable cb);
-	void set_participant_volume(int64_t user_id, float volume);
-	void set_pttactive(bool active);
-	void set_pttrelease_delay(int64_t release_delay_ms);
+	void set_participant_volume(int64_t user_id, real_t volume);
+	void set_ptt_active(bool active);
+	void set_ptt_release_delay(int64_t release_delay_ms);
 	void set_self_deaf(bool deaf);
 	void set_self_mute(bool mute);
 	void set_speaking_status_changed_callback(Callable cb);
 	void set_status_changed_callback(Callable cb);
-	void set_vadthreshold(bool automatic, float threshold);
+	void set_vad_threshold(bool automatic, real_t threshold);
 
 	// Overloading functions.
 
@@ -746,12 +753,13 @@ public:
 	}
 
 	// Functions.
-	Ref<DiscordAuthorizationCodeVerifier> create_authorization_code_verifier();
-	Ref<DiscordCall> get_call(int64_t channel_id);
-	Ref<DiscordCall> start_call(int64_t channel_id);
-	Ref<DiscordCall> start_call_with_audio_callbacks(int64_t lobby_id, Callable received_cb, Callable captured_cb);
+	DiscordAuthorizationCodeVerifier *create_authorization_code_verifier();
+	DiscordCall *get_call(int64_t channel_id);
+	DiscordCall *start_call(int64_t channel_id);
+	DiscordCall *start_call_with_audio_callbacks(int64_t lobby_id, Callable received_cb, Callable captured_cb);
 	DiscordClientStatus::Enum get_status();
-	Ref<DiscordRelationshipHandle> get_relationship_handle(int64_t user_id);
+	DiscordRelationshipHandle *get_relationship_handle(int64_t user_id);
+	DiscordUserHandle *get_current_user();
 	TypedArray<DiscordCall> get_calls();
 	TypedArray<DiscordRelationshipHandle> get_relationships();
 	TypedArray<DiscordRelationshipHandle> get_relationships_by_group(DiscordRelationshipGroupType::Enum group_type);
@@ -769,10 +777,11 @@ public:
 	bool register_launch_command(int64_t application_id, String command);
 	bool register_launch_steam_application(int64_t application_id, int64_t steam_app_id);
 	bool set_log_dir(String path, DiscordLoggingSeverity::Enum min_severity);
+	bool set_speaker_mode(bool speaker_mode);
 	bool show_audio_route_picker();
-	float get_input_volume();
-	float get_output_volume();
 	int64_t get_application_id();
+	real_t get_input_volume();
+	real_t get_output_volume();
 	static String error_to_string(DiscordClientError::Enum type);
 	static String get_default_audio_device_id();
 	static String get_default_communication_scopes();
@@ -809,6 +818,8 @@ public:
 	void get_current_input_device(Callable cb);
 	void get_current_output_device(Callable cb);
 	void get_discord_client_connected_user(int64_t application_id, Callable callback);
+	void get_discord_client_guild_voice_channel(int64_t channel_id, Callable callback);
+	void get_discord_client_guild_voice_channels(int64_t guild_id, Callable callback);
 	void get_guild_channels(int64_t guild_id, Callable cb);
 	void get_input_devices(Callable cb);
 	void get_lobby_messages_with_limit(int64_t lobby_id, int64_t limit, Callable cb);
@@ -821,8 +832,11 @@ public:
 	void get_user_guilds(Callable cb);
 	void get_user_message_summaries(Callable cb);
 	void get_user_messages_with_limit(int64_t recipient_id, int64_t limit, Callable cb);
+	void get_voice_settings(Callable cb);
 	void is_discord_app_installed(Callable callback);
+	void join_discord_client_guild_voice_channel(int64_t channel_id, bool force, Callable callback);
 	void join_linked_lobby_guild(int64_t lobby_id, Callable provisional_user_merge_required_callback, Callable callback);
+	void leave_discord_client_guild_voice_channel(int64_t channel_id, Callable callback);
 	void leave_lobby(int64_t lobby_id, Callable callback);
 	void link_channel_to_lobby(int64_t lobby_id, int64_t channel_id, Callable callback);
 	void open_authorize_device_screen(int64_t client_id, String user_code);
@@ -857,12 +871,20 @@ public:
 	void set_authorize_device_screen_closed_callback(Callable cb);
 	void set_automatic_gain_control(bool on);
 	void set_device_change_callback(Callable callback);
+	void set_discord_client_guild_voice_channel_error_callback(Callable cb);
+	void set_discord_client_guild_voice_member_added_callback(Callable cb);
+	void set_discord_client_guild_voice_member_removed_callback(Callable cb);
+	void set_discord_client_guild_voice_member_updated_callback(Callable cb);
+	void set_discord_client_guild_voice_speaking_started_callback(Callable cb);
+	void set_discord_client_guild_voice_speaking_stopped_callback(Callable cb);
+	void set_discord_client_voice_channel_selected_callback(Callable cb);
+	void set_discord_client_voice_connection_status_changed_callback(Callable cb);
 	void set_echo_cancellation(bool on);
 	void set_engine_managed_audio_session(bool is_engine_managed);
 	void set_game_window_pid(int64_t pid);
 	void set_http_request_timeout(int64_t http_timeout_in_milliseconds);
 	void set_input_device(String device_id, Callable cb);
-	void set_input_volume(float input_volume);
+	void set_input_volume(real_t input_volume);
 	void set_lobby_created_callback(Callable cb);
 	void set_lobby_deleted_callback(Callable cb);
 	void set_lobby_member_added_callback(Callable cb);
@@ -873,12 +895,13 @@ public:
 	void set_message_deleted_callback(Callable cb);
 	void set_message_updated_callback(Callable cb);
 	void set_no_audio_input_callback(Callable callback);
-	void set_no_audio_input_threshold(float d_bfsthreshold);
+	void set_no_audio_input_threshold(real_t dbfs_threshold);
+	void set_noise_cancellation(bool on);
 	void set_noise_suppression(bool on);
 	void set_online_status(DiscordStatusType::Enum status, Callable callback);
 	void set_opus_hardware_coding(bool encode, bool decode);
 	void set_output_device(String device_id, Callable cb);
-	void set_output_volume(float output_volume);
+	void set_output_volume(real_t output_volume);
 	void set_relationship_created_callback(Callable cb);
 	void set_relationship_deleted_callback(Callable cb);
 	void set_relationship_groups_updated_callback(Callable cb);
@@ -891,9 +914,12 @@ public:
 	void set_user_updated_callback(Callable cb);
 	void set_voice_log_dir(String path, DiscordLoggingSeverity::Enum min_severity);
 	void set_voice_participant_changed_callback(Callable cb);
+	void set_voice_settings_updated_callback(Callable callback);
+	void subscribe_discord_client_guild_voice_channel(int64_t channel_id, Callable callback);
 	void unblock_user(int64_t user_id, Callable cb);
 	void unlink_channel_from_lobby(int64_t lobby_id, Callable callback);
 	void unmerge_into_provisional_account(int64_t application_id, DiscordAuthenticationExternalAuthType::Enum external_auth_type, String external_auth_token, Callable callback);
+	void unsubscribe_discord_client_guild_voice_channel(int64_t channel_id);
 	void update_provisional_account_display_name(String name, Callable callback);
 	void update_rich_presence(DiscordActivity *activity, Callable cb);
 	void update_token(DiscordAuthorizationTokenType::Enum token_type, String token, Callable callback);
@@ -981,12 +1007,12 @@ public:
 	String to_string_discord();
 	bool retryable();
 	bool successful();
-	float retry_after();
 	int64_t error_code();
+	real_t retry_after();
 	void set_error(String error);
 	void set_error_code(int64_t error_code);
 	void set_response_body(String response_body);
-	void set_retry_after(float retry_after);
+	void set_retry_after(real_t retry_after);
 	void set_retryable(bool retryable);
 	void set_status(DiscordHttpStatusCode::Enum status);
 	void set_successful(bool successful);
@@ -1038,6 +1064,98 @@ public:
 	}
 
 	~DiscordDeviceAuthorizationArgs() {
+		memdelete(this->obj);
+	}
+};
+
+class DiscordDiscordClientGuildVoiceMember : public RefCounted {
+	GDCLASS(DiscordDiscordClientGuildVoiceMember, RefCounted)
+
+private:
+	discordpp::DiscordClientGuildVoiceMember *obj;
+
+protected:
+	static void _bind_methods();
+
+public:
+	// Internal usage.
+	discordpp::DiscordClientGuildVoiceMember *unwrap() {
+		return obj;
+	}
+
+	// Constructors.
+	DiscordDiscordClientGuildVoiceMember() {
+		this->obj = memnew(discordpp::DiscordClientGuildVoiceMember);
+	}
+
+	// Functions.
+	DiscordDiscordClientGuildVoiceSpeakingState::Enum speaking();
+	String display_name();
+	String username();
+	Variant avatar_hash();
+	bool deaf();
+	bool mute();
+	bool self_deaf();
+	bool self_mute();
+	int64_t user_id();
+	void set_avatar_hash(Variant avatar_hash);
+	void set_deaf(bool deaf);
+	void set_display_name(String display_name);
+	void set_mute(bool mute);
+	void set_self_deaf(bool self_deaf);
+	void set_self_mute(bool self_mute);
+	void set_speaking(DiscordDiscordClientGuildVoiceSpeakingState::Enum speaking);
+	void set_user_id(int64_t user_id);
+	void set_username(String username);
+
+	// Overloading functions.
+
+	// Internal usage.
+	DiscordDiscordClientGuildVoiceMember(discordpp::DiscordClientGuildVoiceMember *obj) {
+		this->obj = obj;
+	}
+
+	~DiscordDiscordClientGuildVoiceMember() {
+		memdelete(this->obj);
+	}
+};
+
+class DiscordDiscordClientGuildVoiceSnapshot : public RefCounted {
+	GDCLASS(DiscordDiscordClientGuildVoiceSnapshot, RefCounted)
+
+private:
+	discordpp::DiscordClientGuildVoiceSnapshot *obj;
+
+	DiscordDiscordClientGuildVoiceSnapshot() {}
+
+protected:
+	static void _bind_methods();
+
+public:
+	// Internal usage.
+	discordpp::DiscordClientGuildVoiceSnapshot *unwrap() {
+		return obj;
+	}
+
+	// Constructors.
+
+	// Functions.
+	DiscordGuildChannel *channel();
+	TypedArray<DiscordDiscordClientGuildVoiceMember> members();
+	bool selected();
+	bool speaking_available();
+	void set_channel(DiscordGuildChannel *channel);
+	void set_selected(bool selected);
+	void set_speaking_available(bool speaking_available);
+
+	// Overloading functions.
+
+	// Internal usage.
+	DiscordDiscordClientGuildVoiceSnapshot(discordpp::DiscordClientGuildVoiceSnapshot *obj) {
+		this->obj = obj;
+	}
+
+	~DiscordDiscordClientGuildVoiceSnapshot() {
 		memdelete(this->obj);
 	}
 };
@@ -1308,6 +1426,7 @@ public:
 	TypedDictionary<String, String> metadata();
 	TypedDictionary<String, String> moderation_metadata();
 	Variant additional_content();
+	Variant additional_name();
 	Variant application_id();
 	Variant author();
 	Variant channel();
@@ -1431,7 +1550,7 @@ public:
 	// Constructors.
 
 	// Functions.
-	Ref<DiscordRelationshipHandle> relationship();
+	DiscordRelationshipHandle *relationship();
 	DiscordStatusType::Enum status();
 	String avatar_url(DiscordUserHandleAvatarType::Enum animated_type, DiscordUserHandleAvatarType::Enum static_type);
 	String display_name();
@@ -1512,9 +1631,9 @@ public:
 
 	// Functions.
 	bool automatic();
-	float vad_threshold();
+	real_t vad_threshold();
 	void set_automatic(bool automatic);
-	void set_vad_threshold(float vad_threshold);
+	void set_vad_threshold(real_t vad_threshold);
 
 	// Overloading functions.
 
@@ -1524,6 +1643,59 @@ public:
 	}
 
 	~DiscordVADThresholdSettings() {
+		memdelete(this->obj);
+	}
+};
+
+class DiscordVoiceSettings : public RefCounted {
+	GDCLASS(DiscordVoiceSettings, RefCounted)
+
+private:
+	discordpp::VoiceSettings *obj;
+
+	DiscordVoiceSettings() {}
+
+protected:
+	static void _bind_methods();
+
+public:
+	// Internal usage.
+	discordpp::VoiceSettings *unwrap() {
+		return obj;
+	}
+
+	// Constructors.
+
+	// Functions.
+	DiscordVoiceInputModeType::Enum input_mode();
+	String ptt_key();
+	bool automatic_gain_control();
+	bool echo_cancellation();
+	bool noise_cancellation();
+	bool noise_suppression();
+	bool self_deaf();
+	bool self_mute();
+	real_t input_volume();
+	real_t output_volume();
+	void set_automatic_gain_control(bool automatic_gain_control);
+	void set_echo_cancellation(bool echo_cancellation);
+	void set_input_mode(DiscordVoiceInputModeType::Enum input_mode);
+	void set_input_volume(real_t input_volume);
+	void set_noise_cancellation(bool noise_cancellation);
+	void set_noise_suppression(bool noise_suppression);
+	void set_output_volume(real_t output_volume);
+	void set_ptt_key(String ptt_key);
+	void set_self_deaf(bool self_deaf);
+	void set_self_mute(bool self_mute);
+
+	// Overloading functions.
+
+	// Internal usage.
+	DiscordVoiceSettings(discordpp::VoiceSettings *obj) {
+		this->obj = obj;
+	}
+
+	~DiscordVoiceSettings() {
 		memdelete(this->obj);
 	}
 };
@@ -1561,6 +1733,68 @@ public:
 	~DiscordVoiceStateHandle() {
 		memdelete(this->obj);
 	}
+};
+
+// Support definitions.
+class DiscordInt16Array : public RefCounted {
+	GDCLASS(DiscordInt16Array, RefCounted)
+
+private:
+	int16_t *_ptr;
+	int64_t _size;
+
+	DiscordInt16Array() {}
+
+protected:
+	static void _bind_methods();
+
+public:
+	// Internal usage.
+	int16_t *unwrap() {
+		return _ptr;
+	}
+
+	// Functions.
+	int64_t get_value(int64_t p_index);
+	void set_value(int64_t p_index, int64_t value);
+	int64_t size();
+
+	// Internal usage.
+	DiscordInt16Array(int16_t *ptr, int64_t size) {
+		_ptr = ptr;
+		_size = size;
+	}
+
+	~DiscordInt16Array() {}
+};
+
+class DiscordBoolRef : public RefCounted {
+	GDCLASS(DiscordBoolRef, RefCounted)
+
+private:
+	bool *_ptr = nullptr;
+
+	DiscordBoolRef() {}
+
+protected:
+	static void _bind_methods();
+
+public:
+	DiscordBoolRef(bool *ptr) {
+		_ptr = ptr;
+	}
+
+	bool get_value() {
+		return _ptr ? *_ptr : false;
+	}
+
+	void set_value(bool p_value) {
+		if (_ptr) {
+			*_ptr = p_value;
+		}
+	}
+
+	~DiscordBoolRef() {}
 };
 
 } //namespace godot
