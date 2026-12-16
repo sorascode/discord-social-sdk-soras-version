@@ -5,11 +5,11 @@ using namespace godot;
 
 // Functions.
 
-DiscordGuildChannel *DiscordDiscordClientGuildVoiceSnapshot::channel() {
+Ref<DiscordGuildChannel> DiscordDiscordClientGuildVoiceSnapshot::channel() {
 	auto r0 = obj->Channel();
 
 	discordpp::GuildChannel *r1_t = memnew(discordpp::GuildChannel(std::move(r0)));
-	DiscordGuildChannel *r1 = memnew(DiscordGuildChannel{ r1_t });
+	Ref<DiscordGuildChannel> r1 = memnew(DiscordGuildChannel{ r1_t });
 
 	return r1;
 }
@@ -21,7 +21,7 @@ TypedArray<DiscordDiscordClientGuildVoiceMember> DiscordDiscordClientGuildVoiceS
 
 	for (auto i : r0) {
 		discordpp::DiscordClientGuildVoiceMember *r1_t_t = memnew(discordpp::DiscordClientGuildVoiceMember(std::move(i)));
-		DiscordDiscordClientGuildVoiceMember *r1_t = memnew(DiscordDiscordClientGuildVoiceMember{ r1_t_t });
+		Ref<DiscordDiscordClientGuildVoiceMember> r1_t = memnew(DiscordDiscordClientGuildVoiceMember{ r1_t_t });
 
 		r1.push_back(r1_t);
 	}

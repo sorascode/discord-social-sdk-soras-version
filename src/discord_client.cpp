@@ -38,7 +38,7 @@ Ref<DiscordCall> DiscordClient::start_call_with_audio_callbacks(int64_t lobby_id
 	int64_t p0 = lobby_id;
 	auto p1 = [received_cb](auto user_id, auto data, auto samples_per_channel, auto sample_rate, auto channels, auto &out_should_mute) {
 		int64_t p0 = (int64_t)user_id;
-		DiscordInt16Array *p1 = memnew(DiscordInt16Array(data, samples_per_channel * channels));
+		Ref<DiscordInt16Array> p1 = memnew(DiscordInt16Array(data, samples_per_channel * channels));
 		int64_t p2 = (int64_t)samples_per_channel;
 		int64_t p3 = (int64_t)sample_rate;
 		int64_t p4 = (int64_t)channels;
@@ -47,7 +47,7 @@ Ref<DiscordCall> DiscordClient::start_call_with_audio_callbacks(int64_t lobby_id
 	};
 
 	auto p2 = [captured_cb](auto data, auto samples_per_channel, auto sample_rate, auto channels) {
-		DiscordInt16Array *p0 = memnew(DiscordInt16Array(data, samples_per_channel * channels));
+		Ref<DiscordInt16Array> p0 = memnew(DiscordInt16Array(data, samples_per_channel * channels));
 		int64_t p1 = (int64_t)samples_per_channel;
 		int64_t p2 = (int64_t)sample_rate;
 		int64_t p3 = (int64_t)channels;
@@ -746,10 +746,10 @@ void DiscordClient::get_discord_client_guild_voice_channel(int64_t channel_id, C
 	int64_t p0 = channel_id;
 	auto p1 = [callback](auto result, auto snapshot) {
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
-		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
 		discordpp::DiscordClientGuildVoiceSnapshot *p1_t = memnew(discordpp::DiscordClientGuildVoiceSnapshot(std::move(snapshot)));
-		DiscordDiscordClientGuildVoiceSnapshot *p1 = memnew(DiscordDiscordClientGuildVoiceSnapshot{ p1_t });
+		Ref<DiscordDiscordClientGuildVoiceSnapshot> p1 = memnew(DiscordDiscordClientGuildVoiceSnapshot{ p1_t });
 
 		callback.call(p0, p1);
 	};
@@ -761,13 +761,13 @@ void DiscordClient::get_discord_client_guild_voice_channels(int64_t guild_id, Ca
 	int64_t p0 = guild_id;
 	auto p1 = [callback](auto result, auto channels) {
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
-		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
 		TypedArray<DiscordGuildChannel> p1 = TypedArray<DiscordGuildChannel>();
 
 		for (auto i : channels) {
 			discordpp::GuildChannel *p1_t_t = memnew(discordpp::GuildChannel(std::move(i)));
-			DiscordGuildChannel *p1_t = memnew(DiscordGuildChannel{ p1_t_t });
+			Ref<DiscordGuildChannel> p1_t = memnew(DiscordGuildChannel{ p1_t_t });
 
 			p1.push_back(p1_t);
 		}
@@ -1017,10 +1017,10 @@ void DiscordClient::get_user_messages_with_limit(int64_t recipient_id, int64_t l
 void DiscordClient::get_voice_settings(Callable cb) {
 	auto p0 = [cb](auto result, auto settings) {
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
-		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
 		discordpp::VoiceSettings *p1_t = memnew(discordpp::VoiceSettings(std::move(settings)));
-		DiscordVoiceSettings *p1 = memnew(DiscordVoiceSettings{ p1_t });
+		Ref<DiscordVoiceSettings> p1 = memnew(DiscordVoiceSettings{ p1_t });
 
 		cb.call(p0, p1);
 	};
@@ -1042,7 +1042,7 @@ void DiscordClient::join_discord_client_guild_voice_channel(int64_t channel_id, 
 	bool p1 = force;
 	auto p2 = [callback](auto result) {
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
-		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
 		callback.call(p0);
 	};
@@ -1071,7 +1071,7 @@ void DiscordClient::leave_discord_client_guild_voice_channel(int64_t channel_id,
 	int64_t p0 = channel_id;
 	auto p1 = [callback](auto result) {
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
-		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
 		callback.call(p0);
 	};
@@ -1499,7 +1499,7 @@ void DiscordClient::set_discord_client_guild_voice_channel_error_callback(Callab
 		int64_t p0 = (int64_t)channel_id;
 
 		discordpp::ClientResult *p1_t = memnew(discordpp::ClientResult(std::move(result)));
-		DiscordClientResult *p1 = memnew(DiscordClientResult{ p1_t });
+		Ref<DiscordClientResult> p1 = memnew(DiscordClientResult{ p1_t });
 
 		cb.call(p0, p1);
 	};
@@ -1854,7 +1854,7 @@ void DiscordClient::set_voice_participant_changed_callback(Callable cb) {
 void DiscordClient::set_voice_settings_updated_callback(Callable callback) {
 	auto p0 = [callback](auto settings) {
 		discordpp::VoiceSettings *p0_t = memnew(discordpp::VoiceSettings(std::move(settings)));
-		DiscordVoiceSettings *p0 = memnew(DiscordVoiceSettings{ p0_t });
+		Ref<DiscordVoiceSettings> p0 = memnew(DiscordVoiceSettings{ p0_t });
 
 		callback.call(p0);
 	};
@@ -1866,7 +1866,7 @@ void DiscordClient::subscribe_discord_client_guild_voice_channel(int64_t channel
 	int64_t p0 = channel_id;
 	auto p1 = [callback](auto result) {
 		discordpp::ClientResult *p0_t = memnew(discordpp::ClientResult(std::move(result)));
-		DiscordClientResult *p0 = memnew(DiscordClientResult{ p0_t });
+		Ref<DiscordClientResult> p0 = memnew(DiscordClientResult{ p0_t });
 
 		callback.call(p0);
 	};
