@@ -13,6 +13,9 @@ linux.release.single.x86_64 = "linux/libdiscord_social_sdk.linux.template_releas
 windows.debug.single.x86_64 = "windows/discord_social_sdk.windows.template_debug.x86_64.dll"
 windows.release.single.x86_64 = "windows/discord_social_sdk.windows.template_release.x86_64.dll"
 
+macos.debug.single = "macos/libdiscord_social_sdk.macos.template_debug"
+macos.release.single = "macos/libdiscord_social_sdk.macos.template_release"
+
 ; Uncomment lines below if you compiled the GDExtension with double precision.
 
 ;linux.debug.double.x86_64 = "linux/libdiscord_social_sdk.linux.template_debug.double.x86_64.so"
@@ -28,3 +31,6 @@ linux.release.x86_64 = { "linux/libdiscord_partner_sdk.so": ""}
 
 windows.debug.x86_64 = { "windows/discord_partner_sdk.dll": ""}
 windows.release.x86_64 = { "windows/discord_partner_sdk.dll": ""}
+
+macos.debug = { "macos/libdiscord_partner_sdk.dylib": ""}
+macos.release = { "macos/libdiscord_partner_sdk.dylib": ""}

@@ -367,3 +367,4 @@ DiscordSocialSdk-*
 discord_social_sdk.zip
 
 build_*.sh
+build_*.bat
